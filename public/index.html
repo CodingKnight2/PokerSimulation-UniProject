@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<head>
+    <title>Coursework Website</title>
+    <link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
+    <style>
+        *{
+            transition-duration: 1s;
+        }
+        body {
+            background-color: #4d6a99;
+            font-family:'Roboto';
+        }
+        .text_container {
+            
+            background-color: #7497cf;
+            border: solid 3px #2c3e50;
+            border-radius: 15px;
+            box-shadow: 5px 5px  #1a252f;
+            overflow: hidden;
+            margin: 5%;
+            margin-top:0px;
+            max-width: 90vw;
+            float: center;
+        }
+        .card {
+            width: 10vw;
+            height: 20vw;
+            margin:1vw;
+            transition-duration: 2s;
+            transform-style: preserve-3d;
+            float:left;
+            
+        }
+        .flip {
+            transform: rotateY(-180deg);
+        }
+        .card-back, .card-front{
+            font-size: x-large;
+            font-family:Arial, Helvetica, sans-serif;
+            position:absolute;
+            color:black;
+            backface-visibility: hidden;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+        }
+        .card-front {
+            border: white 5px solid;
+            background-color: white;
+            transform: rotateY(180deg);
+        }
+        .card-back {
+            display: visible;
+            border: white 5px solid;
+            background-color: red;
+        }
+        .table {
+            position:relative;
+            background-color: #005500;
+            border-radius: 15px;
+            box-shadow: 5px 5px #1a252f;
+            width: 90vw;
+            
+            margin-left:5vw;
+            border-style: solid;
+            border-color: #003300;
+            border-width: 5px;
+        }
+        .hand {
+            
+            background: transparent;
+            width: 90%;
+            margin: 5%;
+            height: 220px;
+            border: black 2px solid;
+        }
+        .dummy-card {
+            transition-duration: 0s;
+            position:absolute;
+            top: 0;
+            left: 0;
+            border: white 5px solid;
+            background-color: red;
+            width: 10vw;
+            height: 20vw;
+            position:absolute;
+            margin:1vw;
+            border-radius: 20px;
+        }
+        
+    </style>
+    
+    
+</head>
+<body>
+    <div id="hover_test" class="text_container" style=" text-align: center; overflow: hidden;">
+        <h1 style="text-decoration: underline;  ">Poker</h1>
+        <!-- <img src="images\Screenshot 2025-11-01 202223.png" alt="description of image" style="float: right; max-width: 40%; max-height: 20%;border-radius:5px; margin:10px;"> -->
+        <p style="width:40%">This runs a simulation of a poker game (WIP)</p>
+        <p id="game-info"></p>
+        <p id="round-info"></p>
+        <button id="fold">fold hand</button>
+        <button id="bet">bet</button>
+        <input type="number" id="bet-amount" value="10" min="1" style="width:5vw;">
+    </div>
+    <div class="table" id = "table">
+        <div class="card" id="deck">
+            <div class="card-back">deck</div>
+        </div>
+        
+        
+    </div>
+    
+    
+</body>
+
+
+
+
+<script src="index.js"> </script>
