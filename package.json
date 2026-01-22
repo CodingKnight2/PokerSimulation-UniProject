@@ -1,13 +1,13 @@
 {
   "name": "ajs-progblack-summative-web",
   "version": "0.0.0",
-  "description": "a website where the use can play poker and calculate probabilities",
+  "description": "a website that simulates a multiplayer poker game using node.js and express",
   "license": "ISC",
   "author": "AJ Ralph",
   "type": "commonjs",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "server.test.js",
     "start": "node server.js"
   },
   "dependencies": {

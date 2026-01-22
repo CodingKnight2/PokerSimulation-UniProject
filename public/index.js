@@ -92,7 +92,7 @@ const deal_card = function(card_val, vleft, vtop){
             
         }, 500/fps
     )
-    // TEMPORARY ALL CARD REVEAL
+    
     const flip = setTimeout(() => {
         flipCard(card)
     }, 600);  
@@ -100,20 +100,25 @@ const deal_card = function(card_val, vleft, vtop){
 
 const updateInfo = function(gameState){
     //update game info
+    
     document.getElementById("game-info").textContent = "Pot: " + gameState.pot + "  |  Current Bet: " + gameState.current_bet
-    document.getElementById("round-info").textContent = "Phase: " + ["Pre-Flop", "Flop", "Turn", "River"][gameState.phase] + "  |  Turn: Player " + (gameState.turn+1)
+    document.getElementById("round-info").textContent = "Phase: " + ["Pre-Flop", "Flop", "Turn", "River"][gameState.phase] + "  |  Turn: " + (gameState.players[gameState.turn].name)
+    document.getElementById("winner-info").textContent = "Winning Hand: " + gameState.winning_hand.hand_display + "  |  Winner(s): " + gameState.players[gameState.winning_hand.player_index].name
     // render player hands info 
     for (let i = 0; i < gameState.players.length; i++){
         const player = gameState.players[i];
         player_info = document.getElementsByClassName("player-info")[i]
+        // highlight current player
         if (gameState.turn == i){
             player_info.style.backgroundColor = "lightyellow"
         } else {
             player_info.style.backgroundColor = "transparent"
         }
+        // clear existing info
         while (player_info.firstElementChild) {   
                 player_info.removeChild(player_info.firstElementChild);
         }
+        // add updated info
         const player_name = document.createElement("li")
         player_name.textContent = player.name + (player.folded ? " (Folded)" : "")
         player_info.appendChild(player_name)
@@ -121,10 +126,11 @@ const updateInfo = function(gameState){
         player_chips.textContent = "Chips: " + player.chips
         player_info.appendChild(player_chips)
         const player_bet = document.createElement("li")
+        
         player_bet.textContent = "Current Bet: " + player.bet
         player_info.appendChild(player_bet)
         const player_handrank = document.createElement("li")
-        player_handrank.textContent = "Hand Rank: " + player.hand_rank
+        player_handrank.textContent = "Hand Rank: " + player.hand_name
         player_handrank.style.width = "5vw"
         player_info.appendChild(player_handrank)
     }    
@@ -200,6 +206,27 @@ const next = function(gameState){
     }
 }
 
+document.getElementById("new-player").addEventListener("click", function(){
+    const player_name = document.getElementById("new-player-name").value
+    safeFetch("/api/add_player", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({name: player_name})
+    })
+    .then(res => {
+        if (res.data.error){
+            alert("Error adding player: " + res.data.error);
+            return
+        } else if (!res.ok) {
+            alert ("Error adding player: " + res.status);
+            return;
+        } else {
+            alert(res.data.status)
+        }
+    })
+})
 
 document.getElementById("fold").addEventListener("click", function(){
     safeFetch("/api/fold", {
@@ -220,20 +247,18 @@ document.getElementById("bet").addEventListener("click", function(){
     headers: {
         "Content-Type": "application/json"
     },
-    body: JSON.stringify({ amount: document.getElementById("bet-amount").value})})
-    .then(gameState => {
-
-
-
-        if (gameState.error){
-            alert(gameState.error)
+    body: JSON.stringify({amount: document.getElementById("bet-amount").value})})
+    .then(res => {
+        if (res.data.error){
+            alert(res.data.error)
             return
         } else{
-            next(gameState.data)
+            let gameState = res.data;
+            next(gameState)
         }
     })
-    
 });
+
 
 function safeFetch(url, options = {}) {
     return fetch(url, options)
@@ -299,5 +324,5 @@ const pauseGame = function(){
 const resumeGame = function(){
     document.getElementById("fold").disabled = false;
     document.getElementById("bet").disabled = false;
-    document.getElementById("round-info").textContent = "Phase: " + ["Pre-Flop", "Flop", "Turn", "River"][gameState.phase] + "  |  Turn: Player " + (gameState.turn+1)
+    document.getElementById("round-info").textContent = "Phase: " + ["Pre-Flop", "Flop", "Turn", "River"][gameState.phase] + "  |  Turn: " + (gameState.players[gameState.turn].name)
 }

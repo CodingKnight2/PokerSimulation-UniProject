@@ -11,6 +11,12 @@
             background-color: #4d6a99;
             font-family:'Roboto';
         }
+        button {
+            background-color: #444499;
+            color: black;
+            border: 1px solid black;
+            border-radius: 3px;
+        }
         .text_container {
             
             background-color: #7497cf;
@@ -100,9 +106,13 @@
         <p style="width:40%">This runs a simulation of a poker game (WIP)</p>
         <p id="game-info"></p>
         <p id="round-info"></p>
+        <p id="winner-info"></p>
         <button id="fold">fold hand</button>
-        <button id="bet">bet</button>
+        <button id="bet">bet</button>        
         <input type="number" id="bet-amount" value="10" min="1" style="width:5vw;">
+        <br>
+        <button id="new-player">add new player</button>
+        <input type="text" id="new-player-name" style="width:5vw;" placeholder="name">
     </div>
     <div class="table" id = "table">
         <div class="card" id="deck">
