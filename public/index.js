@@ -243,20 +243,20 @@ document.getElementById("fold").addEventListener("click", function(){
             alert ("Error folding: " + res.status);
             return;
         }
+        // fetch updated game state
+        safeFetch("/api/state")
+        .then(res => {
+            if (!res.ok) {
+                alert ("Error fetching game state: " + res.status);
+                return;
+            }}
+        )
+        
 
         if (res.data.message){
             // case that player wins as all others folded
             alert(res.data.message)
             setTimeout(() => {}, 1000)
-
-            // fetch updated game state
-            safeFetch("/api/state")
-            .then(res => {
-                if (!res.ok) {
-                    alert ("Error fetching game state: " + res.status);
-                    return;
-                }}
-            )
         }
         gameState = res.message ? gameState : res.data;
         next(gameState)
