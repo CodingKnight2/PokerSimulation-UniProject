@@ -29,6 +29,7 @@ const deal_card = function(card_val, vleft, vtop){
     card.style.top = vtop + "vw"
     
     //create rank text on card
+    console.log(card_val)
     const rank = document.createElement("p")
     rank.textContent = card_val[1]
     rank.style.position= "absolute"
@@ -141,7 +142,7 @@ const renderGameState = function(gameState){
     document.getElementById("table").style.height = (card_spacing*(gameState.players.length+1)*2) + "vw"
     document.getElementById("game-info").textContent = "Pot: " + gameState.pot + " Current Bet: " + gameState.current_bet
 
-    if (gameState.phase == 0){
+    if (gameState.phase == 0 || document.getElementsByClassName("card").length <= 1){
         // reset table
         const table = document.getElementById("table");
         while (table.firstElementChild) {   
@@ -162,20 +163,21 @@ const renderGameState = function(gameState){
             table.appendChild(player_info)
 
         }
-    } else {
-        // render community cards
-        // only renders new cards
-        let k = 0
-        if (gameState.phase == 2){
-            k=3
-        } else if (gameState.phase == 3){
-            k=4
-        }
-        
-        for (k; k < gameState.communityCards.length; k++){
-            deal_card(gameState.communityCards[k], card_spacing*(k+1), 0);
-        }
+    } 
+    // render community cards
+    // only renders new cards
+    let k = document.getElementsByClassName("card").length - (gameState.players.length * 2);
+    // let k = 0
+    // if (gameState.phase == 2){
+    //     k=3
+    // } else if (gameState.phase == 3){
+    //     k=4
+    // }
+    console.log("k is " + k)
+    for (k; k < gameState.community_cards.length; k++){
+        deal_card(gameState.community_cards[k], card_spacing*(k+1), 0);
     }
+
     updateInfo(gameState)
 }
 
@@ -197,6 +199,11 @@ document.addEventListener("DOMContentLoaded", function(){
 })
 
 const next = function(gameState){
+    if (!gameState){
+        console.error("Error: No game state provided to next()")
+        return
+    }
+    console.log(gameState)
     if (gameState.phase != prevPhase ){
         prevPhase = gameState.phase
         renderGameState(gameState)
@@ -236,8 +243,22 @@ document.getElementById("fold").addEventListener("click", function(){
             alert ("Error folding: " + res.status);
             return;
         }
-        
-        const gameState = res.data;
+
+        if (res.data.message){
+            // case that player wins as all others folded
+            alert(res.data.message)
+            setTimeout(() => {}, 1000)
+
+            // fetch updated game state
+            safeFetch("/api/state")
+            .then(res => {
+                if (!res.ok) {
+                    alert ("Error fetching game state: " + res.status);
+                    return;
+                }}
+            )
+        }
+        gameState = res.message ? gameState : res.data;
         next(gameState)
     })
 });
