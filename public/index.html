@@ -67,6 +67,7 @@
             border-radius: 15px;
             box-shadow: 5px 5px #1a252f;
             width: 90vw;
+            min-height: 10vw;
             
             margin-left:5vw;
             border-style: solid;
@@ -95,6 +96,10 @@
             border-radius: 20px;
         }
         
+        /* dropdown idea: https://www.w3schools.com/howto/howto_js_dropdown.asp */
+
+
+
     </style>
     
     
@@ -104,6 +109,12 @@
         <h1 style="text-decoration: underline;  ">Poker</h1>
         <!-- <img src="images\Screenshot 2025-11-01 202223.png" alt="description of image" style="float: right; max-width: 40%; max-height: 20%;border-radius:5px; margin:10px;"> -->
         <p style="width:40%">This runs a simulation of a poker game (WIP)</p>
+        <br>
+        <button id="join-player">add existing player</button>
+        <input type="text" id="join-player-name" style="width:5vw;" placeholder="name">
+        <button id="create-player">create new player </button>
+        <input type="text" id="create-player-name" style="width:5vw;" placeholder="name">
+        <br>
         <p id="game-info"></p>
         <p id="round-info"></p>
         <p id="winner-info"></p>
@@ -111,8 +122,7 @@
         <button id="bet">bet</button>        
         <input type="number" id="bet-amount" value="10" min="1" style="width:5vw;">
         <br>
-        <button id="new-player">add new player</button>
-        <input type="text" id="new-player-name" style="width:5vw;" placeholder="name">
+        
     </div>
     <div class="table" id = "table">
         <div class="card" id="deck">

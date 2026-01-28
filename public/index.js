@@ -1,5 +1,30 @@
+// global variables
 
-prevPhase = 0;
+let prevPhase = 0
+isDisconnected = false
+let gameState = {} // stores game state of the table
+let players_data = [] // stores each player - initialised at 
+let table_list = {} // initialised at DOMContentLoaded
+let table_id = -1 // initialised at DOMContentLoaded 
+
+const getTables = async function(){
+    let table_list = await safeFetch("/api/tables/list",{
+        method: "GET"})
+        .then(res => {
+            if (!res.ok){
+                alert("Error getting list of tables: " + res.status)
+                return
+            }
+            return res.data 
+        })
+    return table_list
+}
+
+
+
+
+
+
 const card_spacing = 15; //sizing
 const flipCard = function(cardElement){
     cardElement.classList.add("flip")
@@ -29,7 +54,6 @@ const deal_card = function(card_val, vleft, vtop){
     card.style.top = vtop + "vw"
     
     //create rank text on card
-    console.log(card_val)
     const rank = document.createElement("p")
     rank.textContent = card_val[1]
     rank.style.position= "absolute"
@@ -99,15 +123,19 @@ const deal_card = function(card_val, vleft, vtop){
     }, 600);  
 }
 
-const updateInfo = function(gameState){
+const updateInfo = function(){
     //update game info
-    
     document.getElementById("game-info").textContent = "Pot: " + gameState.pot + "  |  Current Bet: " + gameState.current_bet
-    document.getElementById("round-info").textContent = "Phase: " + ["Pre-Flop", "Flop", "Turn", "River"][gameState.phase] + "  |  Turn: " + (gameState.players[gameState.turn].name)
-    document.getElementById("winner-info").textContent = "Winning Hand: " + gameState.winning_hand.hand_display + "  |  Winner(s): " + gameState.players[gameState.winning_hand.player_index].name
-    // render player hands info 
-    for (let i = 0; i < gameState.players.length; i++){
-        const player = gameState.players[i];
+    document.getElementById("round-info").textContent = "Phase: " + ["Pre-Flop", "Flop", "Turn", "River"][gameState.phase] + "  |  Turn: " + (players_data[gameState.turn].name)
+    document.getElementById("winner-info").textContent = "Winning Hand: " + gameState.winning_hand.hand_display + "  |  Winner(s): " + players_data.filter(p => p && gameState.winning_hand.player_id.includes(p.id)).map(p => p.name).join(", ") // filters only players that exist in winning hand then maps and displays names
+    // render player hands info     
+    for (let i = 0; i < players_data.length; i++){
+        if (players_data[i] === null) {
+            //skip inactive players
+            continue
+        }
+        
+        const player = players_data[i];
         player_info = document.getElementsByClassName("player-info")[i]
         // highlight current player
         if (gameState.turn == i){
@@ -116,42 +144,52 @@ const updateInfo = function(gameState){
             player_info.style.backgroundColor = "transparent"
         }
         // clear existing info
-        while (player_info.firstElementChild) {   
-                player_info.removeChild(player_info.firstElementChild);
+
+        while (player_info.firstElementChild) {
+            player_info.removeChild(player_info.firstElementChild);
         }
         // add updated info
         const player_name = document.createElement("li")
-        player_name.textContent = player.name + (player.folded ? " (Folded)" : "")
+        player_name.textContent = player.name + (player.current_information.folded ? " (Folded)" : "")
         player_info.appendChild(player_name)
         const player_chips = document.createElement("li")
         player_chips.textContent = "Chips: " + player.chips
         player_info.appendChild(player_chips)
         const player_bet = document.createElement("li")
         
-        player_bet.textContent = "Current Bet: " + player.bet
+        player_bet.textContent = "Current Bet: " + player.current_information.bet
         player_info.appendChild(player_bet)
         const player_handrank = document.createElement("li")
-        player_handrank.textContent = "Hand Rank: " + player.hand_name
+        player_handrank.textContent = "Hand Rank: " + player.current_information.hand_name
         player_handrank.style.width = "5vw"
         player_info.appendChild(player_handrank)
     }    
 }
 
-const renderGameState = function(gameState){
-    
-    document.getElementById("table").style.height = (card_spacing*(gameState.players.length+1)*2) + "vw"
-    document.getElementById("game-info").textContent = "Pot: " + gameState.pot + " Current Bet: " + gameState.current_bet
-
-    if (gameState.phase == 0 || document.getElementsByClassName("card").length <= 1){
-        // reset table
-        const table = document.getElementById("table");
+const reset_table = function(){
+    const table = document.getElementById("table");
         while (table.firstElementChild) {   
                 table.removeChild(table.firstElementChild);
         } 
-        for (let i = 0; i < gameState.players.length; i++){
-            const player = gameState.players[i];
-            for (let j = 0; j < player.hand.length; j++){
-                deal_card(player.hand[j], card_spacing*(j+1), card_spacing*(i+1)*2);
+}
+
+const renderGameState = function(){
+    if (!table_id || !gameState) {return alert("Trying to render game without necessary data")}
+    document.getElementById("table").style.height = (card_spacing*(players_data.length+1)*2) + "vw"
+    document.getElementById("game-info").textContent = "Pot: " + gameState.pot + " Current Bet: " + gameState.current_bet
+
+    //start of game or no cards currently being displayed
+    if (gameState.phase == 0 || document.getElementsByClassName("card").length <= 1){
+        reset_table()
+        //deal cards
+        for (let i = 0; i < players_data.length; i++){
+            if (players_data[i] === null) {
+                // skip inactive seats
+                continue
+            }
+            const player = players_data[i];
+            for (let j = 0; j < player.current_information.hand.length; j++){
+                deal_card(player.current_information.hand[j], card_spacing*(j+1), card_spacing*(i+1)*2);
             }
             const player_info = document.createElement("ul")
             player_info.style.position = "absolute"
@@ -160,127 +198,120 @@ const renderGameState = function(gameState){
             player_info.style.top = (card_spacing*(i+1)*2) + "vw"
             player_info.style.borderRadius = "10px"
             player_info.classList.add("player-info")
-            table.appendChild(player_info)
-
+            document.getElementById("table").appendChild(player_info)
         }
     } 
     // render community cards
     // only renders new cards
-    let k = document.getElementsByClassName("card").length - (gameState.players.length * 2);
-    // let k = 0
-    // if (gameState.phase == 2){
-    //     k=3
-    // } else if (gameState.phase == 3){
-    //     k=4
-    // }
-    console.log("k is " + k)
+    let k = document.getElementsByClassName("card").length - (players_data.filter(x => x !== null).length * 2);
     for (k; k < gameState.community_cards.length; k++){
         deal_card(gameState.community_cards[k], card_spacing*(k+1), 0);
     }
-
-    updateInfo(gameState)
+    updateInfo()
 }
 
-document.addEventListener("DOMContentLoaded", function(){
-    safeFetch("/api/state")
-        .then(res => {
-            if (!res.ok) {
-                alert ("Error fetching game state: " + res.status);
-                return;
-            }
-
-            const gameState = res.data;
-            console.log(gameState)
-            renderGameState(gameState)
-        })
-        .catch((error) => {
-            console.error("Error fetching game state:", error);
-        });
-})
-
-const next = function(gameState){
+const next = function(){
     if (!gameState){
         console.error("Error: No game state provided to next()")
         return
     }
-    console.log(gameState)
     if (gameState.phase != prevPhase ){
         prevPhase = gameState.phase
-        renderGameState(gameState)
+        renderGameState()
     } else {
-        
-        updateInfo(gameState)
+        updateInfo()
     }
 }
 
-document.getElementById("new-player").addEventListener("click", function(){
-    const player_name = document.getElementById("new-player-name").value
-    safeFetch("/api/add_player", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({name: player_name})
-    })
-    .then(res => {
-        if (res.data.error){
-            alert("Error adding player: " + res.data.error);
-            return
-        } else if (!res.ok) {
-            alert ("Error adding player: " + res.status);
-            return;
-        } else {
-            alert(res.data.status)
-        }
-    })
-})
 
-document.getElementById("fold").addEventListener("click", function(){
-    safeFetch("/api/fold", {
+const fetch_gamestate = function(){
+    // get game state of this table
+    return safeFetch("/api/tables/" + table_id.toString(), {
+        method: "GET",
+    }).then(res => {
+        if (!res.ok){
+            alert("Error fetching table: " + res.status)
+            return null
+        }
+        return res["data"]
+    })
+}
+const fetch_players = function(){
+    // get players data on this table
+    return safeFetch("/api/tables/" + table_id.toString() + "/players", {
+        method: "GET"
+    }).then(res => {
+        if (!res.ok){
+            alert("Error fetching players: " + res.status)
+            return null
+        }
+        return res["data"]
+    })
+}
+const update_data = async function(){
+    gameState = await fetch_gamestate()
+    players_data = await fetch_players()
+    return
+}
+
+document.getElementById("fold").addEventListener("click", async function(){
+    safeFetch("/api/tables/" + table_id.toString()+ "/fold", {
     method: "POST"})
     .then(res => {
         if (!res.ok) {
             alert ("Error folding: " + res.status);
             return;
         }
-        // fetch updated game state
-        safeFetch("/api/state")
-        .then(res => {
-            if (!res.ok) {
-                alert ("Error fetching game state: " + res.status);
-                return;
-            }}
-        )
-        
-
-        if (res.data.message){
-            // case that player wins as all others folded
-            alert(res.data.message)
-            setTimeout(() => {}, 1000)
-        }
-        gameState = res.message ? gameState : res.data;
-        next(gameState)
+        update_data().then(() => next())
     })
 });
 document.getElementById("bet").addEventListener("click", function(){
-    safeFetch("/api/bet", {
+    safeFetch("/api/tables/" + table_id.toString() + "/bet", {
     method: "POST",
     headers: {
         "Content-Type": "application/json"
     },
     body: JSON.stringify({amount: document.getElementById("bet-amount").value})})
     .then(res => {
-        if (res.data.error){
-            alert(res.data.error)
+        if (!res.ok){
+            alert(res.status)
             return
         } else{
-            let gameState = res.data;
-            next(gameState)
+            update_data().then(() => next())
         }
     })
 });
+document.getElementById("create-player").addEventListener("click", function(){
+    safeFetch("/api/players/create_player", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name: document.getElementById("create-player-name").value })
+    }).then(res => {
+        if (!res.ok){
+            return alert("Error creating player: " + res.status)
+        }
+        document.getElementById("create-player-name").value = ""
+        return console.log(res.data.status)
+    })
+})
+
+document.getElementById("join-player").addEventListener("click", function(){
+    safeFetch("/api/tables/" + table_id.toString()  + "/add_player", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name: document.getElementById("join-player-name").value })
+    }).then(res => {
+        if (!res.ok){
+            return alert("Error adding player: " + res.status)
+        }
+        document.getElementById("join-player-name").value = ""
+        return console.log(res.status)
+    })
+})
 
 
+
+// All disconnect protection below 
 function safeFetch(url, options = {}) {
     return fetch(url, options)
         .then((res) => res.text().then((text) =>{
@@ -304,7 +335,7 @@ function safeFetch(url, options = {}) {
         });
 }
 
-isDisconnected = false;
+
 function handleDisconnect() {
     if (isDisconnected) return; // Already handling disconnect
     isDisconnected = true;
@@ -313,14 +344,14 @@ function handleDisconnect() {
     alert("Disconnected from server. The game will pause until connection is restored.");
     let retry_attempt = 0
     const intervalId = setInterval(() => {
-        safeFetch("/api/state")
+        safeFetch("/api/tables/"+ table_id.toString())
             .then((response) => {
                 // server responds
                 if (response) {
                     isDisconnected = false;
                     clearInterval(intervalId);
                     resumeGame();
-                    renderGameState(response.data);
+                    renderGameState()
                     alert("Reconnected to server. The game will resume.");
                 }})
                 .catch((error) => {
@@ -347,3 +378,13 @@ const resumeGame = function(){
     document.getElementById("bet").disabled = false;
     document.getElementById("round-info").textContent = "Phase: " + ["Pre-Flop", "Flop", "Turn", "River"][gameState.phase] + "  |  Turn: " + (gameState.players[gameState.turn].name)
 }
+
+
+document.addEventListener("DOMContentLoaded", async function(){
+    table_list = await getTables()
+    console.log(table_list)
+    table_id = table_list[0] // default to the first table
+    console.log(table_id)
+    await update_data()
+    renderGameState()
+})

@@ -1,21 +1,15 @@
 # to do list
-- add search/list get method
-    - add more player information stored e.g ID, games played
-    
+
 ### possible options to save me:
-multiple gamestate concurrently
-    id gamestates
-    link id to what client views using variable get urls
-    create larger object to contain gamestates
-    add playing variable to playerdata and secure against same player in multiple lobby
+what to do next:
+    rewrite server side fetches to accomodate new multi-table system
+        **take players out of the gamestate object clientside** places to change have been breakpointed
+        DO NOT overcomplicate by hiding cards from user
+    add new buttons to create users, load users (using unique identifier or just force unique names if ur lazy)
+    some way to display lists/search functions of players and table that were implemented server-side
+    allow for switching of tables
+    get some sleep lil bro u need it
 
-
-
-logs to record previous games
-lifetime statistics e.g {fullhouse : {wins: 0, losses: 0, games_played: 0}, straight...} - find out how often given hands win
-    possible subaspect of playerdata
-
-- add content-type testing to jest
+- completely rewrite tests
 - use postman to create API documentation
 - record video !!!
-- fix fold-win

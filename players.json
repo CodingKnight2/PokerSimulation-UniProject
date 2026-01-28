@@ -1,1 +1,150 @@
-{"Player 1":550,"Player 2":1370,"Player 3":1320,"AJ":1000}
+{
+    "461d64a1-8c26-4427-870c-32fc7b4ce6b1": {
+        "id": "461d64a1-8c26-4427-870c-32fc7b4ce6b1",
+        "name": "Alfie",
+        "chips": 750,
+        "current_information": {
+            "table_id": "table_0",
+            "current_bet": 0,
+            "bet": 0,
+            "folded": false,
+            "hand": [
+                [
+                    "♠",
+                    "6"
+                ],
+                [
+                    "♥",
+                    "2"
+                ]
+            ],
+            "hand_name": "One Pair (6)"
+        },
+        "lifetime_information": {
+            "total_hands_played": 6,
+            "total_wins": 0,
+            "total_chips_won": -600
+        },
+        "bet": 210
+    },
+    "2bdc2809-5764-4418-8f58-ef8458429dda": {
+        "id": "2bdc2809-5764-4418-8f58-ef8458429dda",
+        "name": "Player_1",
+        "chips": 910,
+        "current_information": {
+            "table_id": "table_0",
+            "current_bet": 0,
+            "bet": 0,
+            "folded": false,
+            "hand": [
+                [
+                    "♣",
+                    "8"
+                ],
+                [
+                    "♣",
+                    "6"
+                ]
+            ],
+            "hand_name": "One Pair (6)"
+        },
+        "lifetime_information": {
+            "total_hands_played": 6,
+            "total_wins": 1,
+            "total_chips_won": -440
+        },
+        "bet": 210
+    },
+    "14f86382-4ab7-4161-b1e7-202d95205524": {
+        "id": "14f86382-4ab7-4161-b1e7-202d95205524",
+        "name": "Player_2",
+        "chips": 1230,
+        "current_information": {
+            "table_id": "table_0",
+            "current_bet": 0,
+            "bet": 0,
+            "folded": false,
+            "hand": [
+                [
+                    "♣",
+                    "A"
+                ],
+                [
+                    "♥",
+                    "9"
+                ]
+            ],
+            "hand_name": "High Card (14)"
+        },
+        "lifetime_information": {
+            "total_hands_played": 6,
+            "total_wins": 3,
+            "total_chips_won": -280
+        },
+        "bet": 210
+    },
+    "c4a4b03c-9526-4968-b1f8-a8838777ce80": {
+        "id": "c4a4b03c-9526-4968-b1f8-a8838777ce80",
+        "name": "Arijan",
+        "chips": 1070,
+        "current_information": {
+            "table_id": "table_0",
+            "current_bet": 0,
+            "bet": 0,
+            "folded": false,
+            "hand": [
+                [
+                    "♣",
+                    "2"
+                ],
+                [
+                    "♣",
+                    "Q"
+                ]
+            ],
+            "hand_name": "One Pair (12)"
+        },
+        "lifetime_information": {
+            "total_hands_played": 6,
+            "total_wins": 2,
+            "total_chips_won": -280
+        },
+        "bet": 210
+    },
+    "59a4d247-a34a-4192-8edb-e07ed169baf7": {
+        "id": "59a4d247-a34a-4192-8edb-e07ed169baf7",
+        "name": "Player_3",
+        "chips": 1000,
+        "current_information": {
+            "table_id": null,
+            "current_bet": 0,
+            "bet": 0,
+            "folded": false,
+            "hand": [],
+            "hand_name": ""
+        },
+        "lifetime_information": {
+            "total_hands_played": 0,
+            "total_wins": 0,
+            "total_chips_won": 0
+        }
+    },
+    "165cf330-3546-4870-b183-619dda6918b5": {
+        "id": "165cf330-3546-4870-b183-619dda6918b5",
+        "name": "Player_4",
+        "chips": 1000,
+        "current_information": {
+            "table_id": null,
+            "current_bet": 0,
+            "bet": 0,
+            "folded": false,
+            "hand": [],
+            "hand_name": ""
+        },
+        "lifetime_information": {
+            "total_hands_played": 0,
+            "total_wins": 0,
+            "total_chips_won": 0
+        }
+    }
+}
