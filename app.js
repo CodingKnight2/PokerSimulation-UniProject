@@ -193,8 +193,6 @@ const reset = function(){
         gameState.players[i].bet = 0
     }
 
-    
-
     // save player chips to players.json 
     // WARNING CAN CAUSE DATA LOSS IF PLAYER DISCONNECTS MID-HAND
     for (players of gameState.players){
