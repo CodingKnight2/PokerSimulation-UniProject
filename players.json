@@ -1,8 +1,8 @@
 {
-    "2bdc2809-5764-4418-8f58-ef8458429dda": {
-        "id": "2bdc2809-5764-4418-8f58-ef8458429dda",
+    "c7bb4c2d-3df3-41b4-a5be-fc2736796158": {
+        "id": "c7bb4c2d-3df3-41b4-a5be-fc2736796158",
         "name": "Player_1",
-        "chips": 1140,
+        "chips": 940,
         "current_information": {
             "table_id": "table_0",
             "current_bet": 0,
@@ -10,27 +10,27 @@
             "folded": false,
             "hand": [
                 [
-                    "♣",
-                    "4"
+                    "♠",
+                    "J"
                 ],
                 [
                     "♣",
-                    "A"
+                    "T"
                 ]
             ],
             "hand_name": ""
         },
         "lifetime_information": {
-            "total_hands_played": 108,
-            "total_wins": 51,
-            "total_chips_won": -52650
+            "total_hands_played": 19,
+            "total_wins": 12,
+            "total_chips_won": -2330
         },
-        "bet": 890
+        "bet": 230
     },
-    "14f86382-4ab7-4161-b1e7-202d95205524": {
-        "id": "14f86382-4ab7-4161-b1e7-202d95205524",
+    "2e4477fc-f2ba-4168-89eb-85c3d0eb4d80": {
+        "id": "2e4477fc-f2ba-4168-89eb-85c3d0eb4d80",
         "name": "Player_2",
-        "chips": 1120,
+        "chips": 1060,
         "current_information": {
             "table_id": "table_0",
             "current_bet": 0,
@@ -39,106 +39,24 @@
             "hand": [
                 [
                     "♦",
+                    "T"
+                ],
+                [
+                    "♥",
                     "5"
-                ],
-                [
-                    "♦",
-                    "A"
                 ]
             ],
             "hand_name": ""
         },
         "lifetime_information": {
-            "total_hands_played": 18,
-            "total_wins": 8,
-            "total_chips_won": -4700
+            "total_hands_played": 19,
+            "total_wins": 5,
+            "total_chips_won": -1680
         },
-        "bet": 490
+        "bet": 120
     },
-    "c4a4b03c-9526-4968-b1f8-a8838777ce80": {
-        "id": "c4a4b03c-9526-4968-b1f8-a8838777ce80",
-        "name": "Arijan",
-        "chips": 930,
-        "current_information": {
-            "table_id": null,
-            "current_bet": 0,
-            "bet": 0,
-            "folded": false,
-            "hand": [],
-            "hand_name": ""
-        },
-        "lifetime_information": {
-            "total_hands_played": 11,
-            "total_wins": 2,
-            "total_chips_won": -1690
-        },
-        "bet": 350
-    },
-    "59a4d247-a34a-4192-8edb-e07ed169baf7": {
-        "id": "59a4d247-a34a-4192-8edb-e07ed169baf7",
-        "name": "Player_3",
-        "chips": 1000,
-        "current_information": {
-            "table_id": "table_0",
-            "current_bet": 0,
-            "bet": 0,
-            "folded": false,
-            "hand": [
-                [
-                    "♦",
-                    "6"
-                ],
-                [
-                    "♦",
-                    "K"
-                ]
-            ],
-            "hand_name": ""
-        },
-        "lifetime_information": {
-            "total_hands_played": 0,
-            "total_wins": 0,
-            "total_chips_won": 0
-        }
-    },
-    "165cf330-3546-4870-b183-619dda6918b5": {
-        "id": "165cf330-3546-4870-b183-619dda6918b5",
-        "name": "Player_4",
-        "chips": 1000,
-        "current_information": {
-            "table_id": null,
-            "current_bet": 0,
-            "bet": 0,
-            "folded": false,
-            "hand": [],
-            "hand_name": ""
-        },
-        "lifetime_information": {
-            "total_hands_played": 0,
-            "total_wins": 0,
-            "total_chips_won": 0
-        }
-    },
-    "33a612ab-16e1-4c86-84e9-4fb7e86b3d0f": {
-        "id": "33a612ab-16e1-4c86-84e9-4fb7e86b3d0f",
-        "name": "TEST_PLAYER",
-        "chips": 1000,
-        "current_information": {
-            "table_id": null,
-            "current_bet": 0,
-            "bet": 0,
-            "folded": false,
-            "hand": [],
-            "hand_name": ""
-        },
-        "lifetime_information": {
-            "total_hands_played": 0,
-            "total_wins": 0,
-            "total_chips_won": 0
-        }
-    },
-    "67d4c73a-62d1-4c14-8f42-9cf505d3c242": {
-        "id": "67d4c73a-62d1-4c14-8f42-9cf505d3c242",
+    "efe4ba74-ae27-44ce-8622-4e5742d13b9a": {
+        "id": "efe4ba74-ae27-44ce-8622-4e5742d13b9a",
         "name": "NewTestPlayer",
         "chips": 1000,
         "current_information": {

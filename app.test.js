@@ -3,6 +3,8 @@ const request = require("supertest")
 table_id = "table_0"
 test_id = ""
 describe("/API/players/ requests (requests on players)", () => {
+    
+    
     test("should return status 200 and all player data", () =>{
         return request (server)
             .get("/api/players/list")
@@ -20,6 +22,29 @@ describe("/API/players/ requests (requests on players)", () => {
                 }
             })
     })
+    test("should return status 200 and player data for one user", () =>{
+        return request (server)
+            .get("/api/players/get")
+            .send({id: test_id})
+            .expect(200)
+            .expect((res) => {
+                expect(res.body).toHaveProperty("id")
+                expect(res.body.id).toBe(test_id)
+                expect(res.body).toHaveProperty("name")
+                expect(res.body).toHaveProperty("chips")
+                expect(res.body).toHaveProperty("current_information")
+                expect(res.body).toHaveProperty("lifetime_information")
+            })
+    })
+    test("should return status 404 and error message", () => {
+        return request (server)
+            .get("/api/players/get")
+            .send({})
+            .expect(400)
+            .expect((res) => {
+                expect(res.body.error).toBe("Player id not found")
+            })
+    })
     test("should return status 200 and message when deleting a player from the playerbase", () => {
         return request (server)
             .post("/api/players/delete_player")
@@ -27,7 +52,6 @@ describe("/API/players/ requests (requests on players)", () => {
             .expect(200)
             .expect('Content-Type', 'application/json; charset=utf-8')
     })
-
     test("should return status 200 and status message when a valid name is given to create a player", () => {
         return request (server)
             .post("/api/players/create_player")

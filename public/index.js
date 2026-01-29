@@ -162,8 +162,7 @@ const updateInfo = function(){
         player_chips.textContent = "Chips: " + player.chips
         player_info.appendChild(player_chips)
         const player_bet = document.createElement("li")
-        
-        player_bet.textContent = "Current Bet: " + player.current_information.bet
+        player_bet.textContent = "Current Bet: " + player.current_information.current_bet
         player_info.appendChild(player_bet)
         const player_handrank = document.createElement("li")
         player_handrank.textContent = "Hand Rank: " + player.current_information.hand_name

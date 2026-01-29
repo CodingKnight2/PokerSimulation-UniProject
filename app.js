@@ -4,10 +4,7 @@ const express = require("express")
 const app = express()
 
 const fs = require("fs")
-const { isArrayBuffer } = require("util/types")
 const players_file = require("./players.json")
-const { create } = require("domain")
-const { error } = require("console")
 
 app.use(express.static("public"))
 app.use(express.json())
@@ -541,6 +538,7 @@ const gameEngines = {
 const fullGame = {
 
 }
+
 // initialise tables
 let num_tables = 3
 for (let i = 0; i < num_tables; i++){
@@ -612,10 +610,10 @@ app.post("/api/tables/:table_id/bet/", function(req,res){
             
             // deduct chips from player and add to pot
             player.chips -= amount
-            player.current_information.current_bet = amount
+            player.current_information.current_bet = parseInt(amount)
             
             if (amount > gameState.current_bet){
-                    gameState.current_bet = amount
+                    gameState.current_bet = parseInt(amount)
             }
             
             gameState.pot += parseInt(amount)
@@ -742,6 +740,13 @@ app.post("/api/tables/:table_id/add_player", function(req,res){
 
     player.current_information.table_id = table_id
     res.status(200).json({status: "Player " + player.name + " added to join queue"})
+})
+
+app.get("/api/players/get", function(req, res){
+    if (!(req.body.id in players_data)){
+        res.status(400).json({error: "Player id not found"})
+    }
+    res.status(200).json(players_data[req.body.id])
 })
 
 
