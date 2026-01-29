@@ -12,7 +12,7 @@ There are 5 interaction points on the website
 - add existing player to current table
 - switch table
 
-`npx jest` worked for testing for me
-
-docs: https://documenter.getpostman.com/view/51828638/2sBXVo7nTn
+`npx jest` or `npm test` worked for testing for me
+---
+**docs**: https://documenter.getpostman.com/view/51828638/2sBXVo7nTn
 
