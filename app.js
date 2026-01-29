@@ -426,6 +426,7 @@ const game_logic = function(table_id){
         let win_list = gameState.winning_hand.player_id
         // can have multiple winners in case of tie
         let winnings = Math.floor(gameState.pot / win_list.length)
+        console.log(winnings)
         for (winner of win_list){
             players_data[winner].chips += winnings
             players_data[winner].lifetime_information.total_chips_won += winnings
@@ -443,7 +444,8 @@ const game_logic = function(table_id){
         // add to lifetime stats
         for (player of gameState.table.filter(player => player.player_id != null)){
             players_data[player.player_id].lifetime_information.total_hands_played += 1 // store num of hands played
-            players_data[player.player_id].lifetime_information.total_chips_won -= players_data[player.player_id].bet // store chips lost
+            console.log(players_data[player.player_id].current_information.bet)
+            players_data[player.player_id].lifetime_information.total_chips_won -= players_data[player.player_id].current_information.bet // store chips lost
         }
         save_players()
         reset()
@@ -611,7 +613,8 @@ app.post("/api/tables/:table_id/bet/", function(req,res){
             // deduct chips from player and add to pot
             player.chips -= amount
             player.current_information.current_bet = parseInt(amount)
-            
+            player.current_information.bet += parseInt(amount)
+
             if (amount > gameState.current_bet){
                     gameState.current_bet = parseInt(amount)
             }
