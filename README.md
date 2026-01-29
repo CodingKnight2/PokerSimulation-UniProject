@@ -14,6 +14,6 @@ There are 5 interaction points on the website
 
 `npx jest` worked for testing for me
 
-docs: https://documenter.getpostman.com/view/51828638/2sBXVo7nTn51828638-401c671a-7481-472b-bdff-e30778e3cfca?action=share&creator=51828638
-json format of documentation:  `./Coursework Poker API.postman_collection.json`
+docs: https://documenter.getpostman.com/view/51828638/2sBXVo7nTn
+json format of documentation in this folder:  `Coursework Poker API.postman_collection.json`
 
