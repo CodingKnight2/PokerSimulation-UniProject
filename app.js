@@ -16,7 +16,18 @@ app.use(express.json())
 
 //load player data from players.json
 const players_data = JSON.parse(fs.readFileSync("players.json", 'utf8'))
-
+//reset the current information for all players (cannot have in-game information upon load_in)
+for (player_id in players_data){
+    players_data[player_id].current_information =
+    {
+                    table_id: null,
+                    current_bet: 0,
+                    bet: 0,
+                    folded: false,
+                    hand: [],
+                    hand_name: "",
+            }
+}
 
 const save_players = function(){
     fs.writeFileSync("players.json", JSON.stringify(players_data, null, 4), 'utf8')
@@ -64,7 +75,7 @@ const game_logic = function(table_id){
         
         // add any players in join queue
         for (queue_player of join_queue){
-            add_player(queue_player)
+            add_player(queue_player.player_id, table_id)
             join_queue.shift()
         }
         // (re)generate and shuffle the deck for a fresh state
@@ -86,23 +97,24 @@ const game_logic = function(table_id){
 
     const next_turn = function(){
             gameState.turn += 1
-            let first_player = true
             const table = gameState.table // array of players at table
-            let turn = gameState.turn // index of current player in table
 
-            //skip folded players or inactive seats
-            while ((turn < table.length) && (players_data[table[turn].player_id].current_information.folded)){
-                // while folded skip
-                turn += 1
-                while (table[turn].player_id === null){
-                    // case of empty seat
-                    turn += 1
+            while ((gameState.turn < table.length)){
+                if (!(table[gameState.turn].player_id)){
+                    // skip empty seats
+                    gameState.turn += 1
+                } else if(players_data[table[gameState.turn].player_id].current_information.folded) {
+                    // skip folded players 
+                    gameState.turn += 1
+                } else {
+                    break
                 }
             }
+            
 
             // cycle round when last player reached
-            if (turn == table.length){
-                turn = 0
+            if (gameState.turn == table.length){
+                gameState.turn = 0
                 if (gameState.current_bet == 0){
                     // table has checked round
                     deal_next_card()
@@ -113,8 +125,6 @@ const game_logic = function(table_id){
                     if ((table[i].player_id === null) || (players_data[table[i].player_id].current_information.folded)){
                         continue
                     }
-                        // first player folding should not end betting round
-
                     // check if any active players have not matched current bet
                     if  (players_data[table[i].player_id].current_information.current_bet < parseInt(gameState.current_bet) || gameState.current_bet == 0){
                         return
@@ -427,9 +437,9 @@ const game_logic = function(table_id){
         let win_str = ""
         for (i = 0; i < win_list.length; i++){
             if (!(i == win_list.length - 1)) {
-                win_str += win_list[i] + ", "
+                win_str += players_data[win_list[i]].name + ", "
             } else {
-                win_str += win_list[i]
+                win_str += players_data[win_list[i]].name
             }
         }
 
@@ -440,7 +450,7 @@ const game_logic = function(table_id){
         }
         save_players()
         reset()
-        return {message: "Player(s) " + win_list + " have won a total of " + winnings + " chips"}
+        return {message: "Player(s) " + win_str + " have won a total of " + winnings + " chips"}
     }
     return {
         next_turn,
@@ -474,23 +484,35 @@ const create_player = function(name, chips = 1000){
     players_data[id] = player
     return id
 }
-const add_player = function(player_id){ // adds a player to a table automatically
+const add_player = function(player_id, table_id = null){ // adds a player to a table automatically
     if (!(player_id in players_data)){
         throw new Error("Player ID " + player_id + " not found in players_data")
     } else {
-        // assign to first available table
-        for (const table_id in fullGame){
+        if (table_id){
+            // if table id is provided
             let seat = fullGame[table_id].table.find(s => s.player_id === null)
             if (seat){
                 console.log("Open seat found. Assigning " + player_id + " to " + table_id)
                 seat.player_id = player_id
                 players_data[player_id].current_information.table_id = table_id
-                break
+                return
+            } else {
+                throw new Error("No available spaces in table: " + table_id)
             }
-            
+        } else {
+            // assign to first available table
+            for (const table_id in fullGame){
+                let seat = fullGame[table_id].table.find(s => s.player_id === null)
+                if (seat){
+                    console.log("Open seat found. Assigning " + player_id + " to " + table_id)
+                    seat.player_id = player_id
+                    players_data[player_id].current_information.table_id = table_id
+                    return
+                }
+                
+            }
+            if (players_data[player_id].current_information.table_id == null) throw new Error("all tables are full")
         }
-        if (players_data[player_id].current_information.table_id == null) throw new Error("all tables are full")
-        
     }
 }
 const create_gameState = function(id){
@@ -519,7 +541,7 @@ const gameEngines = {
 const fullGame = {
 
 }
-// initialise 1 table
+// initialise tables
 let num_tables = 3
 for (let i = 0; i < num_tables; i++){
     let id = "table_" + i.toString()
@@ -528,8 +550,14 @@ for (let i = 0; i < num_tables; i++){
 }
     
 // initialise some players
-for ( player in players_data){
+for (let i = 0; i < 2; i++){
+    let player = Object.keys(players_data)[i]
     add_player(player)
+}
+
+// initailise values using reset()
+for (game_id in gameEngines){
+    gameEngines[game_id].reset()
 }
 
 
@@ -549,7 +577,7 @@ app.post("/api/tables/:table_id/fold", function(req, res){
     engine.find_winner()
     
     // checks if only 1 player remains (that player wins)
-    active_players = gameState.table.filter(x => !players_data[x.player_id].current_information.folded && x.player_id != null)
+    active_players = gameState.table.filter(x => x.player_id != null && !players_data[x.player_id].current_information.folded)
     if (active_players.length == 1){
         // WIN since only one player left
         res.status(200).json(engine.win())
@@ -598,18 +626,27 @@ app.post("/api/tables/:table_id/bet/", function(req,res){
     }
 })      
 
+app.post("/api/players/delete_player", function(req, res){
+    const id = req.body.id
+    if (id in players_data){
+        delete players_data[id]
+        res.status(200).json({status: id + " deleted from playerbase"})
+    } else {
+        res.status(400).json({error: "Invalid id given to delete player"})
+    }
+})
 
 app.post("/api/players/create_player", function(req, res){
     const name = req.body.name
     for (const player in players_data){
-        if (player.name == name){
+        if (players_data[player].name == name){
             return res.status(400).json({error: "Name already taken. Please choose a different name"})
         }
     }
     
     if (name != null && name.length >=3){
         const id = create_player(name)
-        res.status(201).json({status: "Player created. Player ID: " + id})
+        res.status(201).json({status: "Player created", id: id})
         save_players()
         return
     } else {
@@ -667,9 +704,9 @@ app.post("/api/tables/:table_id/add_player", function(req,res){
             }
         }
     } else {
-        player_id = req.body.player_id
+        player_id = req.body.id
     }
-    
+    console.log("ADDING PLAYER ID: "+player_id)
     
 
     // check table_id is valid
@@ -695,9 +732,18 @@ app.post("/api/tables/:table_id/add_player", function(req,res){
     }
     
     // can't add player mid hand
-    join_queue.push({table_id, player_id})
-    res.status(201).json({status: "Player " + player.name + " added to join queue"})
+    if (fullGame[table_id].table.filter(x => x.player_id !== null).length < 2){
+        // less than 2 people in lobby - ignore join queue just start lobby
+        add_player(player_id, table_id)
+        gameEngines[table_id].reset()
+    } else {
+        join_queue.push({table_id, player_id})
+    }
+
+    player.current_information.table_id = table_id
+    res.status(200).json({status: "Player " + player.name + " added to join queue"})
 })
+
 
 
 module.exports = app;

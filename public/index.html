@@ -16,6 +16,7 @@
             color: black;
             border: 1px solid black;
             border-radius: 3px;
+            cursor: pointer;
         }
         .text_container {
             
@@ -95,20 +96,45 @@
             margin:1vw;
             border-radius: 20px;
         }
-        
-        /* dropdown idea: https://www.w3schools.com/howto/howto_js_dropdown.asp */
-
-
-
     </style>
-    
-    
+    <style>
+        /* dropdown idea: https://www.w3schools.com/howto/howto_js_dropdown.asp */
+        /* The container <div> - needed to position the dropdown content */
+        .dropdown {
+        position: relative;
+        float: left;
+        }
+
+        /* Dropdown Content (Hidden by Default) */
+        .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: transparent;
+        z-index: 1;
+        }
+
+        /* Buttons inside the dropdown */
+        .dropdown-content button {
+        color: black;
+        text-decoration: none;
+        display: block;
+        }
+
+        /* Show the dropdown menu (use JS to add this class to the .dropdown-content container when the user clicks on the dropdown button) */
+        .show {display:block;}
+    </style>
+    <style src="dropdown.css"></style>
 </head>
 <body>
-    <div id="hover_test" class="text_container" style=" text-align: center; overflow: hidden;">
+    <div class="text_container" style=" text-align: center; overflow: hidden;">
         <h1 style="text-decoration: underline;  ">Poker</h1>
-        <!-- <img src="images\Screenshot 2025-11-01 202223.png" alt="description of image" style="float: right; max-width: 40%; max-height: 20%;border-radius:5px; margin:10px;"> -->
         <p style="width:40%">This runs a simulation of a poker game (WIP)</p>
+        <p id="table-info"></p>
+        <div class="dropdown"> 
+            <button onclick="dropDown()" class="dropbtn">Change table</button>
+            <div id="myDropdown" class="dropdown-content">
+            </div>
+        </div>
         <br>
         <button id="join-player">add existing player</button>
         <input type="text" id="join-player-name" style="width:5vw;" placeholder="name">

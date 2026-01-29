@@ -4,25 +4,21 @@ let prevPhase = 0
 isDisconnected = false
 let gameState = {} // stores game state of the table
 let players_data = [] // stores each player - initialised at 
-let table_list = {} // initialised at DOMContentLoaded
-let table_id = -1 // initialised at DOMContentLoaded 
+let table_list = [] // initialised at DOMContentLoaded
+let table_id = null // initialised at DOMContentLoaded 
 
 const getTables = async function(){
     let table_list = await safeFetch("/api/tables/list",{
         method: "GET"})
         .then(res => {
             if (!res.ok){
-                alert("Error getting list of tables: " + res.status)
+                alert("Error getting list of tables: " + res.data.error)
                 return
             }
             return res.data 
         })
     return table_list
 }
-
-
-
-
 
 
 const card_spacing = 15; //sizing
@@ -125,6 +121,16 @@ const deal_card = function(card_val, vleft, vtop){
 
 const updateInfo = function(){
     //update game info
+    document.getElementById("table-info").textContent = "Table ID: " + table_id
+    
+    // is players_data an array of type null? if so pause
+    if (players_data.every(x => x === null)){
+        console.log("This table is empty...")
+        document.getElementById("round-info").textContent = "No one currently in table"
+        pauseGame()
+        return
+    }
+    resumeGame()
     document.getElementById("game-info").textContent = "Pot: " + gameState.pot + "  |  Current Bet: " + gameState.current_bet
     document.getElementById("round-info").textContent = "Phase: " + ["Pre-Flop", "Flop", "Turn", "River"][gameState.phase] + "  |  Turn: " + (players_data[gameState.turn].name)
     document.getElementById("winner-info").textContent = "Winning Hand: " + gameState.winning_hand.hand_display + "  |  Winner(s): " + players_data.filter(p => p && gameState.winning_hand.player_id.includes(p.id)).map(p => p.name).join(", ") // filters only players that exist in winning hand then maps and displays names
@@ -212,17 +218,17 @@ const renderGameState = function(){
 
 const next = function(){
     if (!gameState){
-        console.error("Error: No game state provided to next()")
+        alert("Error: No game state provided to next()")
         return
     }
-    if (gameState.phase != prevPhase ){
+    if (gameState.phase != prevPhase || (gameState.phase == 0 && gameState.turn == 0)){
         prevPhase = gameState.phase
         renderGameState()
+       
     } else {
         updateInfo()
     }
 }
-
 
 const fetch_gamestate = function(){
     // get game state of this table
@@ -230,7 +236,7 @@ const fetch_gamestate = function(){
         method: "GET",
     }).then(res => {
         if (!res.ok){
-            alert("Error fetching table: " + res.status)
+            alert("Error fetching table: " + res.data.error)
             return null
         }
         return res["data"]
@@ -242,7 +248,7 @@ const fetch_players = function(){
         method: "GET"
     }).then(res => {
         if (!res.ok){
-            alert("Error fetching players: " + res.status)
+            alert("Error fetching players: " + res.data.error)
             return null
         }
         return res["data"]
@@ -259,7 +265,7 @@ document.getElementById("fold").addEventListener("click", async function(){
     method: "POST"})
     .then(res => {
         if (!res.ok) {
-            alert ("Error folding: " + res.status);
+            alert ("Error folding: " + res.data.error);
             return;
         }
         update_data().then(() => next())
@@ -274,7 +280,7 @@ document.getElementById("bet").addEventListener("click", function(){
     body: JSON.stringify({amount: document.getElementById("bet-amount").value})})
     .then(res => {
         if (!res.ok){
-            alert(res.status)
+            alert(res.data.error)
             return
         } else{
             update_data().then(() => next())
@@ -288,7 +294,7 @@ document.getElementById("create-player").addEventListener("click", function(){
         body: JSON.stringify({name: document.getElementById("create-player-name").value })
     }).then(res => {
         if (!res.ok){
-            return alert("Error creating player: " + res.status)
+            return alert("Error creating player: " + res.data.error)
         }
         document.getElementById("create-player-name").value = ""
         return console.log(res.data.status)
@@ -300,12 +306,19 @@ document.getElementById("join-player").addEventListener("click", function(){
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({name: document.getElementById("join-player-name").value })
-    }).then(res => {
+    }).then(async res => {
         if (!res.ok){
-            return alert("Error adding player: " + res.status)
+            return alert("Error adding player: " + res.data.error)
         }
         document.getElementById("join-player-name").value = ""
-        return console.log(res.status)
+        console.log("Adding new player")
+        let players_in_lobby = players_data.filter(x => x !== null).length
+        await update_data()
+        if (players_in_lobby == 1) {
+            // 2 players now in lobby. start game
+            renderGameState()
+        }
+        return 
     })
 })
 
@@ -369,22 +382,54 @@ function handleDisconnect() {
     }, 5000); // Retry every 5 seconds
 }
 const pauseGame = function(){
-    document.getElementById("fold").disabled = true;
-    document.getElementById("bet").disabled = true;
+    document.getElementById("fold").disabled = true
+    document.getElementById("bet").disabled = true
+    document.getElementById("winner-info").textContent = ""
     document.getElementById("round-info").textContent = "Game Paused";
 }
 const resumeGame = function(){
-    document.getElementById("fold").disabled = false;
-    document.getElementById("bet").disabled = false;
-    document.getElementById("round-info").textContent = "Phase: " + ["Pre-Flop", "Flop", "Turn", "River"][gameState.phase] + "  |  Turn: " + (gameState.players[gameState.turn].name)
+    document.getElementById("fold").disabled = false
+    document.getElementById("bet").disabled = false
+    document.getElementById("winner-info").textContent = "Winning Hand: " + gameState.winning_hand.hand_display + "  |  Winner(s): " + players_data.filter(p => p && gameState.winning_hand.player_id.includes(p.id)).map(p => p.name).join(", ") 
+    document.getElementById("round-info").textContent = "Phase: " + ["Pre-Flop", "Flop", "Turn", "River"][gameState.phase] + "  |  Turn: " + (players_data[gameState.turn].name)
 }
-
 
 document.addEventListener("DOMContentLoaded", async function(){
     table_list = await getTables()
-    console.log(table_list)
-    table_id = table_list[0] // default to the first table
-    console.log(table_id)
+    table_id = table_id || table_list[0] // default to the first table
     await update_data()
     renderGameState()
 })
+
+// table dropdown implementation
+async function dropDown(){
+    let dropdown = document.getElementById("myDropdown")
+    dropdown.innerHTML = ""
+    table_list = await getTables()
+    for (id of table_list){
+        let option = document.createElement("button")
+        option.id = id
+        option.textContent = id
+        option.addEventListener("click", async () =>{
+            reset_table()
+            console.log("switching to table: " + option.id)
+            table_id = option.id
+            await update_data()
+            renderGameState()
+        })
+        dropdown.appendChild(option)
+    }
+    dropdown.classList.toggle("show")
+}
+window.onclick = function(event) {
+  if (!event.target.matches('.dropbtn')) {
+    let dropdowns = document.getElementsByClassName("dropdown-content");
+    let i;
+    for (i = 0; i < dropdowns.length; i++) {
+      let openDropdown = dropdowns[i];
+      if (openDropdown.classList.contains('show')) {
+        openDropdown.classList.remove('show');
+      }
+    }
+  }
+}

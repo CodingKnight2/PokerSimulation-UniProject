@@ -1,113 +1,175 @@
 const server = require("./app.js")
 const request = require("supertest")
-
-describe("succesfully adding a new player", () => {
-    test ("should return 201 (created resource) when a new player addded to the join queue", () => {
+table_id = "table_0"
+test_id = ""
+describe("/API/players/ requests (requests on players)", () => {
+    test("should return status 200 and all player data", () =>{
         return request (server)
-            .post("/api/add_player")
+            .get("/api/players/list")
+            .expect(200)
+            .expect((res) => {
+                for (id in res.body){
+                    expect(res.body[id]).toHaveProperty("id")
+                    expect(res.body[id]).toHaveProperty("name")
+                    if (res.body[id].name == "NewTestPlayer"){
+                        test_id = id // UUID needed to allow for test of deletion
+                    } 
+                    expect(res.body[id]).toHaveProperty("chips")
+                    expect(res.body[id]).toHaveProperty("current_information")
+                    expect(res.body[id]).toHaveProperty("lifetime_information")
+                }
+            })
+    })
+    test("should return status 200 and message when deleting a player from the playerbase", () => {
+        return request (server)
+            .post("/api/players/delete_player")
+            .send({id: test_id})
+            .expect(200)
+            .expect('Content-Type', 'application/json; charset=utf-8')
+    })
+
+    test("should return status 200 and status message when a valid name is given to create a player", () => {
+        return request (server)
+            .post("/api/players/create_player")
             .send({name: "NewTestPlayer"})
             .expect(201)
-        })
-    test ("should return status message confirming player added to join queue", () => {
-        return request (server)
-            .post("/api/add_player")
-            .send({name: "NewTestPlayer2"})
-            .expect((response) => {
-                expect(response.body.status).toBe("Player NewTestPlayer2 added to join queue")
+            .expect('Content-Type', 'application/json; charset=utf-8')
+            .expect((res) => {
+                expect(res.body.status).toBe("Player created")
+                expect(res.body.id).toMatch(/(.+-){4}(.+)/)
+                test_id = res.body.id
             })
-        })
-})
-describe("Rejected adding a new player", () => {
-    test ("should return 400 (bad request) when no name provided", () => {
+    })
+    test("should return 400 and message when a repeated name is given", () =>{
         return request (server)
-            .post("/api/add_player")
-            .send({})
+            .post("/api/players/create_player")
+            .send({name: "NewTestPlayer"})
             .expect(400)
+            .expect((res) => {
+                expect(res.body.error).toBe("Name already taken. Please choose a different name")
+            })
+            .expect('Content-Type', 'application/json; charset=utf-8')
+    })
+    
+})
+
+
+describe("getting tables", () => {
+    test("should return a list of table ids", () => {
+        return request (server)
+            .get("/api/tables/list")
+            .expect(200)
+            .expect('Content-Type', 'application/json; charset=utf-8')
+    })
+})
+
+describe("/API/tables/:table_id requests (table-specific)", () => {
+    // generate new test_id
+    () => {return request(server).post("/api/players/create_player").send({name: "NewTestPlayer"}).expect((res) => {
+        test_id = res.body.id
+    })}
+
+    describe("succesfully adding a new player", () => {
+        test ("should return 200 and a message when a new player addded to the join queue", () => {
+            return request (server)
+                .post("/api/tables/" + table_id + "/add_player")
+                .send({id: test_id})
+                .expect(200)
+                .expect((res) => {
+                    expect(res.body.status).toBe("Player NewTestPlayer added to join queue")
+                })
+                .expect('Content-Type', 'application/json; charset=utf-8')
+            })
+    })
+
+    describe("Rejected adding a new player", () => {
+        test ("should return 400 and error message when no name provided", () => {
+            return request (server)
+                .post("/api/tables/" + table_id + "/add_player")
+                .send({})
+                .expect(400)
+                .expect((response) => {
+                    expect(response.body.error).toBe("Player id does not exist")
+                })
+            })
+        test ("should return 400 and error message when name already exists in the game", () => {
+            return request (server)
+                .post("/api/tables/" + table_id + "/add_player")
+                .send({id: test_id})
+                .expect(400)
+                .expect((response) => {
+                    expect(response.body.error).toBe("Player NewTestPlayer is already in a game")
+                })
         })
-    test ("should return error message when no name provided", () => {
-        return request (server)
-            .post("/api/add_player")
-            .send({})
-            .expect((response) => {
-                expect(response.body.error).toBe("Player name cannot be empty")
-            })
+    })
+
+    describe("Betting functionality", () => {
+        test("should return status 200 when successful bet made", () => {
+            return request(server)
+                .post("/api/tables/" + table_id + "/bet")
+                .send({ amount: 10 })
+                .expect(200)
+                .expect('Content-Type', 'application/json; charset=utf-8')
         })
-    test ("should return 400 (bad request) when name already exists in the game", () => {
-        return request (server)
-            .post("/api/add_player")
-            .send({name: "Player 1"}) // Player 1 is currently in the game by default
-            .expect(400)
+        test("should return status 400 and error message if betting below current bet", () => {
+            return request(server)
+                .post("/api/tables/" + table_id + "/bet")
+                .send({ amount: -10 })
+                .expect(400)
+                .expect((response) => {
+                    expect(response.body.error).toBe("Bet amount must be at least current bet of 10") // assumes current bet is 10 from previous test
+                })
+                .expect('Content-Type', 'application/json; charset=utf-8')
+        })
     })
-    test ("should return error message when name already exists in the game", () => {
-        return request (server)
-            .post("/api/add_player")
-            .send({name: "Player 1"}) // Player 1 is currently in the game by default
-            .expect((response) => {
-                expect(response.body.error).toBe("Player Player 1 is already in the game")
-            })
+        
+    describe("Folding functionality", () => {
+        test("should return status 200 when successful fold made", () => {
+            return request(server)
+                .post("/api/tables/" + table_id + "/fold")
+                .expect(200)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+        })
     })
+
+    describe("Loading game information from server", () => {
+        test("should return status 200 when fetching game state for this table", () => {
+            return request(server)
+                .get("/api/tables/" + table_id)
+                .expect(200)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+        })
+        test("should return game state object with expected properties", () => {
+            return request(server)
+                .get("/api/tables/" + table_id)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect((response) => {
+                    expect(response.body).toHaveProperty("table")
+                    expect(response.body).toHaveProperty("community_cards")
+                    expect(response.body).toHaveProperty("pot")
+                    expect(response.body).toHaveProperty("current_bet")
+                    expect(response.body).toHaveProperty("phase")
+                    expect(response.body).toHaveProperty("turn")
+                    expect(response.body).toHaveProperty("winning_hand")
+                })
+        })
+        test("should return a list of player data for players on this table", () => {
+            return request(server)
+                .get("/api/tables/" + table_id + "/players")
+                .expect(200)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect((response) => {
+                    expect(response.body[0]).toHaveProperty("name")
+                    expect(response.body[0]).toHaveProperty("name")
+                    expect(response.body[0]).toHaveProperty("id")
+                    expect(response.body[0]).toHaveProperty("chips")
+                    expect(response.body[0]).toHaveProperty("lifetime_information")
+                    expect(response.body[0]).toHaveProperty("current_information")
+                    expect(response.body[0].current_information.table_id).toBe(table_id) 
+                })
+        })
+    })
+
 })
 
-describe("Betting functionality", () => {
-    test("should return 200 (ok request) when successful bet made", () => {
-        return request(server)
-            .post("/api/bet")
-            .send({ amount: 10 })
-            .expect(200)
-    })
-    test("should return updated game state after successful bet", () => {
-        return request(server)
-            .post("/api/bet")
-            .send({ amount: 10 })
-            .expect((response) => {
-                expect(response.body.current_bet).toBe(10)
-                expect(response.body.pot).toBe(20)
-            })
-    })
-    test("should return 400 (bad request) and error message if betting below current bet", () => {
-        return request(server)
-            .post("/api/bet")
-            .send({ amount: -10 })
-            .expect(400)
-            .expect((response) => {
-                expect(response.body.error).toBe("Bet amount must be at least current bet of 10") // assumes current bet is 10 from previous test
-            })
-    })
-})
-
-describe("Folding functionality", () => {
-    test("should return 200 (ok request) when successful fold made", () => {
-        return request(server)
-            .get("/api/fold")
-            .expect(200)
-    })
-    test("should return updated game state after successful fold", () => {
-        return request(server)
-            .get("/api/fold")
-            .expect((response) => {
-                expect(response.body.players[response.body.turn].folded).toBe(true)
-            })
-
-    })
-})
-
-describe("Initital game state load from server", () => {
-    test("should return 200 (ok request) when fetching game state", () => {
-        return request(server)
-            .get("/api/state")
-            .expect(200)
-    })
-    test("should return game state object with expected properties", () => {
-        return request(server)
-            .get("/api/state")
-            .expect((response) => {
-                expect(response.body).toHaveProperty("players")
-                expect(response.body).toHaveProperty("community_cards")
-                expect(response.body).toHaveProperty("pot")
-                expect(response.body).toHaveProperty("current_bet")
-                expect(response.body).toHaveProperty("phase")
-                expect(response.body).toHaveProperty("turn")
-                expect(response.body).toHaveProperty("winning_hand")
-            })
-    })
-})  
+  
